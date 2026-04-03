@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tesla TV Remote</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #0a0a0a;
+      --panel: rgba(28, 26, 24, 0.85);
+      --border: #4a4036;
+      --accent: #ff5722;
+      --accent-active: #ff9800;
+      --accent-power: #d32f2f;
+      --text: #e8dfcb;
+      --text-dim: #8b7d6b;
+      --btn-bg: linear-gradient(145deg, #2c2925, #1e1c19);
+      --display-bg: #000000;
+    }
+
+    body {
+      color: var(--text);
+      font-family: 'MedievalSharp', cursive;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+
+      background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url('/static/thumb-1920-1366756.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-color: var(--bg-color);
+    }
+
+    .remote {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 30px 20px;
+      width: 90%;
+      max-width: 340px;
+      margin: 40px auto;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.5);
+      position: relative;
+      backdrop-filter: blur(5px);
+    }
+
+    .status-bar {
+      text-align: center;
+      margin-bottom: 25px;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    .status-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+    }
+
+    .status-value {
+      font-size: 18px;
+      color: var(--accent);
+      margin-top: 4px;
+      text-shadow: 0 0 10px rgba(255, 87, 34, 0.6);
+    }
+
+    .remote-display {
+      grid-column: span 3;
+      background: var(--display-bg);
+      border: 2px solid #111;
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: 'MedievalSharp', cursive;
+      font-size: 32px;
+      text-align: center;
+      letter-spacing: 6px;
+      padding: 10px 0;
+      margin-bottom: 15px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 5px 15px rgba(0,0,0,0.9), 0 0 15px rgba(255, 87, 34, 0.1);
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'MedievalSharp', cursive;
+      font-size: 16px;
+      letter-spacing: 1px;
+      padding: 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.5), inset 1px 1px 2px rgba(255,255,255,0.05);
+      text-transform: uppercase;
+    }
+
+    .btn:active {
+      transform: scale(0.96) translateY(2px);
+      box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8);
+      border-color: var(--accent-active);
+      color: var(--accent-active);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      text-shadow: 0 0 5px rgba(255, 87, 34, 0.5);
+    }
+
+    .btn-power {
+      border-color: var(--accent-power);
+      color: #ffcccc;
+    }
+    .btn-power:hover {
+      text-shadow: 0 0 8px rgba(211, 47, 47, 0.8);
+    }
+
+    .row {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cols-1 { grid-template-columns: 1fr; }
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .section-label {
+      grid-column: span 3;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+    }
+
+    .divider {
+      height: 2px;
+      background: var(--border);
+      margin: 20px 0;
+      opacity: 0.5;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 20px;
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2000;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: var(--panel); border: 2px solid var(--border);
+      padding: 30px; width: 85%; max-width: 300px; text-align: center;
+      transform: scale(0.9); transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-box { transform: scale(1); }
+    .modal-box h3 { color: var(--accent-power); margin-top: 0; font-size: 22px; }
+    .modal-box p { font-size: 16px; margin-bottom: 25px; }
+    .modal-buttons { display: flex; gap: 15px; }
+    .modal-buttons .btn { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="remote">
+    <div class="status-bar">
+      <div class="status-label">RPi REMOTE</div>
+      <div id="statusValue" class="status-value">READY</div>
+    </div>
+
+    <div class="row cols-1">
+      <button class="btn btn-power" onclick="sendCmd('power')">✦ POWER ✦</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row cols-2">
+      <button class="btn" onclick="sendCmd('vol_up')">VOLUME (+)</button>
+      <button class="btn" onclick="sendCmd('ch_up')">CHANNEL (∧)</button>
+      <button class="btn" onclick="sendCmd('vol_down')">VOLUME (-)</button>
+      <button class="btn" onclick="sendCmd('ch_down')">CHANNEL (∨)</button>
+    </div>
+
+    <div class="row cols-1">
+      <button class="btn" onclick="sendCmd('mute')" style="color:#bfa054; border-color:#8b753a;">◈ MUTE</button>
+    </div>
+
+    <div class="numpad">
+      <div class="section-label">CH SELECT NUM</div>
+
+      <div class="remote-display" id="typeBuffer">---</div>
+
+      <button class="btn" onclick="typeNum('1')">1</button>
+      <button class="btn" onclick="typeNum('2')">2</button>
+      <button class="btn" onclick="typeNum('3')">3</button>
+      <button class="btn" onclick="typeNum('4')">4</button>
+      <button class="btn" onclick="typeNum('5')">5</button>
+      <button class="btn" onclick="typeNum('6')">6</button>
+      <button class="btn" onclick="typeNum('7')">7</button>
+      <button class="btn" onclick="typeNum('8')">8</button>
+      <button class="btn" onclick="typeNum('9')">9</button>
+
+      <button class="btn" onclick="clearBuffer()" style="font-size: 12px; color: #ffaaaa; grid-column: span 2;">CLEAR</button>
+      <button class="btn" onclick="typeNum('0')">0</button>
+    </div>
+
+    <div class="divider" style="margin-top: 30px;"></div>
+    <div class="section-label">END SESSION</div>
+    <button class="btn btn-power" style="font-size: 14px; padding: 10px; width: 100%;" onclick="showModal()">
+      SHUTDOWN RASPBERRY PI REMOTE
+    </button>
+  </div>
+
+  <footer>RPI v3.0</footer>
+
+  <div id="shutdownModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>WARNING</h3>
+      <p>Are you sure you want to shutdown the Raspberry Pi remote?</p>
+      <div class="modal-buttons">
+        <button class="btn" onclick="hideModal()">GIVE UP</button>
+        <button class="btn btn-power" onclick="confirmShutdown()">SHUTDOWN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusVal = document.getElementById('statusValue');
+    const displayVal = document.getElementById('typeBuffer');
+    let isSending = false;
+    let channelBuffer = "";
+
+    function typeNum(num) {
+      if (channelBuffer.length >= 3) {
+        channelBuffer = "";
+      }
+
+      channelBuffer += num;
+      displayVal.textContent = channelBuffer;
+      displayVal.style.color = 'var(--text)';
+
+      sendCmd(num);
+
+      if (channelBuffer.length === 3) {
+        setTimeout(() => {
+          if (channelBuffer.length === 3) {
+            clearBuffer();
+          }
+        }, 1500);
+      }
+    }
+
+    function clearBuffer() {
+      channelBuffer = "";
+      displayVal.textContent = '---';
+      displayVal.style.color = 'var(--accent)';
+    }
+
+    function sendCmd(command) {
+      if (isSending) return;
+      isSending = true;
+
+      statusVal.textContent = 'RUNNING...';
+      statusVal.style.color = 'var(--accent)';
+
+      fetch(`/send/${command}`)
+        .then(response => response.json())
+        .then(data => {
+          setTimeout(() => {
+            statusVal.textContent = 'SUCCESS';
+            statusVal.style.color = '#88ff88';
+            setTimeout(() => {
+              statusVal.textContent = 'READY';
+              statusVal.style.color = 'var(--text-dim)';
+              isSending = false;
+            }, 500);
+          }, 100);
+        })
+        .catch(error => {
+          statusVal.textContent = 'ERROR';
+          statusVal.style.color = 'var(--accent-power)';
+          console.error('Error:', error);
+          setTimeout(() => {
+            statusVal.textContent = 'READY';
+            statusVal.style.color = 'var(--text-dim)';
+            isSending = false;
+          }, 1000);
+        });
+    }
+
+    function showModal() { document.getElementById('shutdownModal').classList.add('active'); }
+    function hideModal() { document.getElementById('shutdownModal').classList.remove('active'); }
+    function confirmShutdown() { hideModal(); sendCmd('shutdown_pi'); }
+  </script>
+</body>
+</html>
